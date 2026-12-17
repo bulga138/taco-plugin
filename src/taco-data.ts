@@ -47,6 +47,15 @@ export function tacoCacheDir(home = homedir()): string {
   return join(home, '.cache', 'taco')
 }
 
+/** Files the sidebar depends on: config, live metrics and today's daily snapshot. */
+export function tacoSnapshotPaths(home = homedir(), now = Date.now()): string[] {
+  return [
+    tacoConfigPath(home),
+    join(tacoCacheDir(home), 'gateway-metrics.json'),
+    join(tacoCacheDir(home), 'gateway-daily', `${localDate(now)}.json`),
+  ]
+}
+
 function readJson<T>(path: string): T | null {
   if (!existsSync(path)) return null
   try {

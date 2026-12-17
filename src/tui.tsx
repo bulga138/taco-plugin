@@ -1,8 +1,11 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { createSignal } from 'solid-js'
-import { readGatewaySnapshot, type GatewaySnapshot } from './taco-data'
+import { unwatchFile, watchFile } from 'node:fs'
+import { readGatewaySnapshot, tacoSnapshotPaths, type GatewaySnapshot } from './taco-data'
 
 const REFRESH_MS = 30_000
+// fs.watchFile polls stat(), so it survives TACO replacing files atomically.
+const WATCH_INTERVAL_MS = 2_000
 
 function money(value: number): string {
   return `$${value.toFixed(2)}`
@@ -58,10 +61,16 @@ export default Plugin.define({
     const [snapshot, setSnapshot] = createSignal(readGatewaySnapshot())
     const [now, setNow] = createSignal(Date.now())
 
-    const timer = setInterval(() => {
+    const refresh = () => {
       setSnapshot(readGatewaySnapshot())
       setNow(Date.now())
-    }, REFRESH_MS)
+    }
+
+    const timer = setInterval(refresh, REFRESH_MS)
+    // React as soon as TACO rewrites its config/cache instead of waiting for the interval.
+    // The watched daily file is resolved once: after midnight the interval keeps things fresh.
+    const watched = tacoSnapshotPaths()
+    for (const path of watched) watchFile(path, { interval: WATCH_INTERVAL_MS }, refresh)
 
     const unregister = context.ui.slot({
       append: 'sidebar.content',
@@ -74,6 +83,7 @@ export default Plugin.define({
 
     return () => {
       clearInterval(timer)
+      for (const path of watched) unwatchFile(path, refresh)
       unregister()
     }
   },
