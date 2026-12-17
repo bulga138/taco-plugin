@@ -34,6 +34,25 @@ Then restart OpenCode.
 
 Run any gateway-enabled TACO command (for example `taco month`) to refresh the cache.
 
+## Choosing what to show
+
+Pass plugin options as the second element of the entry:
+
+```json
+{
+  "plugins": [
+    ["@bulga138/taco-plugin", { "hide": ["team", "updated"] }]
+  ]
+}
+```
+
+- `fields`: show only these lines.
+- `hide`: drop these lines from the full set.
+- Line names: `spend`, `budget` (amount shown in the spend line plus the percentage), `team`, `today`, `reset`, `updated`.
+- Gateway key-info names are accepted too: `total_spend` → `spend`, `max_budget` → `budget`, `team_spend` → `team`, `budget_reset_at` → `reset`.
+
+Everything is shown by default.
+
 ## Development
 
 ```sh

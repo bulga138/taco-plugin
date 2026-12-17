@@ -1,7 +1,7 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { createSignal } from 'solid-js'
 import { unwatchFile, watchFile } from 'node:fs'
-import { readGatewaySnapshot, tacoSnapshotPaths, type GatewaySnapshot } from './taco-data'
+import { readGatewaySnapshot, parseFields, tacoSnapshotPaths, type FieldKey, type GatewaySnapshot } from './taco-data'
 
 const REFRESH_MS = 30_000
 // fs.watchFile polls stat(), so it survives TACO replacing files atomically.
@@ -20,28 +20,40 @@ function formatAge(ms: number): string {
   return `${Math.floor(hours / 24)}d ago`
 }
 
-export function gatewayLines(snapshot: GatewaySnapshot, now: number): string[] {
+export function gatewayLines(
+  snapshot: GatewaySnapshot,
+  now: number,
+  fields: Set<FieldKey>
+): string[] {
   const lines = ['Gateway']
   const budget = snapshot.budgetLimit
-  lines.push(
-    budget === null || budget === undefined
-      ? `${money(snapshot.totalSpend)} spent`
-      : `${money(snapshot.totalSpend)} / ${money(budget)}`
-  )
-  if (budget) {
+  if (fields.has('spend')) {
+    lines.push(
+      budget === null || budget === undefined || !fields.has('budget')
+        ? `${money(snapshot.totalSpend)} spent`
+        : `${money(snapshot.totalSpend)} / ${money(budget)}`
+    )
+  }
+  if (fields.has('budget') && budget) {
     lines.push(`${Math.min(100, Math.round((snapshot.totalSpend / budget) * 100))}% used`)
   }
-  if (snapshot.teamName && snapshot.teamSpend !== null) {
+  if (fields.has('team') && snapshot.teamName && snapshot.teamSpend !== null) {
     const teamBudget =
       snapshot.teamBudgetLimit !== null ? ` / ${money(snapshot.teamBudgetLimit)}` : ''
     lines.push(`${snapshot.teamName}: ${money(snapshot.teamSpend)}${teamBudget}`)
   }
-  if (snapshot.todaySpend !== null) lines.push(`Today ${money(snapshot.todaySpend)}`)
-  if (snapshot.budgetResetAt) lines.push(`Resets ${snapshot.budgetResetAt.slice(0, 10)}`)
+  if (fields.has('today') && snapshot.todaySpend !== null) {
+    lines.push(`Today ${money(snapshot.todaySpend)}`)
+  }
+  if (fields.has('reset') && snapshot.budgetResetAt) {
+    lines.push(`Resets ${snapshot.budgetResetAt.slice(0, 10)}`)
+  }
 
-  const age = now - snapshot.fetchedAt
-  const stale = age > snapshot.ttlMinutes * 60_000
-  lines.push(`Updated ${formatAge(age)}${stale ? ' (stale)' : ''}`)
+  if (fields.has('updated')) {
+    const age = now - snapshot.fetchedAt
+    const stale = age > snapshot.ttlMinutes * 60_000
+    lines.push(`Updated ${formatAge(age)}${stale ? ' (stale)' : ''}`)
+  }
   return lines
 }
 
@@ -58,6 +70,7 @@ function GatewayPanel(props: { lines: string[]; color: string }) {
 export default Plugin.define({
   id: 'taco.gateway',
   setup(context) {
+    const fields = parseFields(context.options)
     const [snapshot, setSnapshot] = createSignal(readGatewaySnapshot())
     const [now, setNow] = createSignal(Date.now())
 
@@ -77,7 +90,7 @@ export default Plugin.define({
       render: () => {
         const current = snapshot()
         if (!current) return null
-        return <GatewayPanel lines={gatewayLines(current, now())} color={context.theme.text.base} />
+        return <GatewayPanel lines={gatewayLines(current, now(), fields)} color={context.theme.text.base} />
       },
     })
 

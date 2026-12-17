@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readGatewaySnapshot } from '../src/taco-data'
+import { readGatewaySnapshot, parseFields, FIELD_KEYS } from '../src/taco-data'
 
 function setupHome(files: Record<string, unknown>): string {
   const home = mkdtempSync(join(tmpdir(), 'taco-plugin-'))
@@ -85,5 +85,31 @@ describe('readGatewaySnapshot', () => {
       },
     })
     expect(readGatewaySnapshot(home, now)?.todaySpend).toBeNull()
+  })
+})
+
+describe('parseFields', () => {
+  it('shows every line by default', () => {
+    expect(parseFields(undefined)).toEqual(new Set(FIELD_KEYS))
+    expect(parseFields({})).toEqual(new Set(FIELD_KEYS))
+  })
+
+  it('keeps only the requested fields, accepting gateway spec names', () => {
+    expect(parseFields({ fields: ['total_spend', 'max_budget', 'today'] })).toEqual(
+      new Set(['spend', 'budget', 'today'])
+    )
+  })
+
+  it('removes hidden fields from the full set', () => {
+    expect(parseFields({ hide: ['team_spend', 'budget_reset_at'] })).toEqual(
+      new Set(['spend', 'budget', 'today', 'updated'])
+    )
+  })
+
+  it('ignores unknown keys and lets fields win over hide', () => {
+    expect(parseFields({ fields: ['spend'], hide: ['spend'], nope: true })).toEqual(
+      new Set(['spend'])
+    )
+    expect(parseFields({ fields: ['nope'] })).toEqual(new Set())
   })
 })

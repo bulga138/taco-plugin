@@ -98,3 +98,40 @@ export function readGatewaySnapshot(home = homedir(), now = Date.now()): Gateway
     todaySpend: daily?.version === 2 && typeof daily.totalSpend === 'number' ? daily.totalSpend : null,
   }
 }
+
+/** Sidebar lines that can be toggled; names follow the gateway key-info fields where they exist. */
+export const FIELD_KEYS = ['spend', 'budget', 'team', 'today', 'reset', 'updated'] as const
+export type FieldKey = (typeof FIELD_KEYS)[number]
+
+const FIELD_ALIASES: Record<string, FieldKey> = {
+  total_spend: 'spend',
+  max_budget: 'budget',
+  team_spend: 'team',
+  budget_reset_at: 'reset',
+}
+
+function toFieldKeys(value: unknown): FieldKey[] | null {
+  if (!Array.isArray(value)) return null
+  const keys = new Set<FieldKey>()
+  for (const item of value) {
+    if (typeof item !== 'string') continue
+    const key = (FIELD_KEYS as readonly string[]).includes(item)
+      ? (item as FieldKey)
+      : FIELD_ALIASES[item]
+    if (key) keys.add(key)
+  }
+  return [...keys]
+}
+
+/**
+ * Which lines to render, from the plugin options: `fields` picks, `hide` removes.
+ * Example: ["@bulga138/taco-plugin", { "hide": ["team", "updated"] }]
+ */
+export function parseFields(options: unknown): Set<FieldKey> {
+  const opts = (options ?? {}) as { fields?: unknown; hide?: unknown }
+  const fields = toFieldKeys(opts.fields)
+  if (fields) return new Set(fields)
+  const all = new Set<FieldKey>(FIELD_KEYS)
+  for (const key of toFieldKeys(opts.hide) ?? []) all.delete(key)
+  return all
+}
