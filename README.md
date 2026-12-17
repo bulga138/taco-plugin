@@ -36,6 +36,10 @@ A toast warns once when spend crosses 80% and 100% of the budget.
 
 Run any gateway-enabled TACO command (for example `taco month`) to refresh the cache. The sidebar watches the cache files and updates within a couple of seconds of a rewrite.
 
+## OpenCode Go limits
+
+When an OpenCode Go/Zen API key is available in the environment (`OPENCODE_ZEN_API_KEY`, falling back to `OPENCODE_API_KEY`), the sidebar also shows the subscription usage as `Go 5h 0% · 7d 0% · 30d 0%`, refreshed at most once a minute from OpenCode's usage endpoint. No key or no subscription means the line simply does not appear.
+
 ## Choosing what to show
 
 Pass plugin options as the second element of the entry:

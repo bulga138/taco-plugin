@@ -2,6 +2,7 @@ import { Plugin } from '@opencode/plugin/tui'
 import { createSignal } from 'solid-js'
 import { unwatchFile, watchFile } from 'node:fs'
 import { readGatewaySnapshot, parseFields, tacoSnapshotPaths, type FieldKey, type GatewaySnapshot } from './taco-data'
+import { fetchGoLimits, type GoLimits } from './go-limits'
 
 const REFRESH_MS = 30_000
 // fs.watchFile polls stat(), so it survives TACO replacing files atomically.
@@ -25,6 +26,12 @@ function compact(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`
   return String(value)
+}
+
+function goLimitLines(limits: GoLimits): string[] {
+  return [
+    `Go 5h ${limits.rolling.percent}% · 7d ${limits.weekly.percent}% · 30d ${limits.monthly.percent}%`,
+  ]
 }
 
 export function gatewayLines(
@@ -83,6 +90,7 @@ export default Plugin.define({
   setup(context) {
     const fields = parseFields(context.options)
     const [snapshot, setSnapshot] = createSignal(readGatewaySnapshot())
+    const [goLimits, setGoLimits] = createSignal<GoLimits | null>(null)
     const [now, setNow] = createSignal(Date.now())
 
     const warned = new Set<number>()
@@ -102,12 +110,18 @@ export default Plugin.define({
     }
     checkBudget(snapshot())
 
+    const refreshGoLimits = () => {
+      void fetchGoLimits().then(setGoLimits)
+    }
+
     const refresh = () => {
       const next = readGatewaySnapshot()
       setSnapshot(next)
       setNow(Date.now())
       checkBudget(next)
+      refreshGoLimits()
     }
+    refreshGoLimits()
 
     const timer = setInterval(refresh, REFRESH_MS)
     // React as soon as TACO rewrites its config/cache instead of waiting for the interval.
@@ -119,8 +133,11 @@ export default Plugin.define({
       append: 'sidebar.content',
       render: () => {
         const current = snapshot()
-        if (!current) return null
-        return <GatewayPanel lines={gatewayLines(current, now(), fields)} color={context.theme.text.base} />
+        const go = goLimits()
+        const lines = current ? gatewayLines(current, now(), fields) : []
+        if (go) lines.push(...goLimitLines(go))
+        if (lines.length === 0) return null
+        return <GatewayPanel lines={lines} color={context.theme.text.base} />
       },
     })
 
