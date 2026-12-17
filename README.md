@@ -22,7 +22,7 @@ TUI-only plugins are configured in `cli.json` (not `opencode.json`):
 }
 ```
 
-Then restart OpenCode.
+Then restart OpenCode. `cli.json` is OpenCode's global TUI config - there is no project-level TUI config.
 
 ## What it shows
 
@@ -32,7 +32,7 @@ Then restart OpenCode.
 - Budget reset date
 - Data age, marked stale after TACO's cache TTL (15 minutes by default)
 
-Run any gateway-enabled TACO command (for example `taco month`) to refresh the cache.
+Run any gateway-enabled TACO command (for example `taco month`) to refresh the cache. The sidebar watches the cache files and updates within a couple of seconds of a rewrite.
 
 ## Choosing what to show
 
@@ -46,7 +46,7 @@ Pass plugin options as the second element of the entry:
 }
 ```
 
-- `fields`: show only these lines.
+- `fields`: show only these lines (wins over `hide`).
 - `hide`: drop these lines from the full set.
 - Line names: `spend`, `budget` (amount shown in the spend line plus the percentage), `team`, `today`, `reset`, `updated`.
 - Gateway key-info names are accepted too: `total_spend` → `spend`, `max_budget` → `budget`, `team_spend` → `team`, `budget_reset_at` → `reset`.
