@@ -7,7 +7,7 @@ import { Plugin } from '@opencode/plugin'
 export default Plugin.define({
   id: 'taco.gateway.hint',
   setup() {
-    console.warn(
+    throw new Error(
       '[taco-plugin] This is a TUI-only plugin. Move "@bulga138/taco-plugin" ' +
         'from opencode.json to the plugins array in ~/.config/opencode/cli.json.'
     )
