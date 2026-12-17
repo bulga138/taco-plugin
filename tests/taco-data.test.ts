@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readGatewaySnapshot } from '../src/taco-data.js'
+import { readGatewaySnapshot } from '../src/taco-data'
 
 function setupHome(files: Record<string, unknown>): string {
   const home = mkdtempSync(join(tmpdir(), 'taco-plugin-'))

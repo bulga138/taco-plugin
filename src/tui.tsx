@@ -1,6 +1,6 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { createSignal } from 'solid-js'
-import { readGatewaySnapshot, type GatewaySnapshot } from './taco-data.js'
+import { readGatewaySnapshot, type GatewaySnapshot } from './taco-data'
 
 const REFRESH_MS = 30_000
 
