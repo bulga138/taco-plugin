@@ -38,7 +38,7 @@ Run any gateway-enabled TACO command (for example `taco month`) to refresh the c
 
 ## OpenCode Go limits
 
-When an OpenCode Go/Zen API key is available in the environment (`OPENCODE_ZEN_API_KEY`, falling back to `OPENCODE_API_KEY`), the sidebar also shows the subscription usage as `Go 5h 0% · 7d 0% · 30d 0%`, refreshed at most once a minute from OpenCode's usage endpoint. No key or no subscription means the line simply does not appear.
+When an OpenCode Go/Zen credential is available, the sidebar also shows the subscription usage as `Go 5h 0% · 7d 0% · 30d 0%`, refreshed at most once a minute from OpenCode's usage endpoint. Credentials are looked up in order: environment (`OPENCODE_ZEN_API_KEY`, then `OPENCODE_API_KEY`), the OpenCode database (`credential` table - **experimental**: it is an internal schema that may change), then `auth.json`. No credential or no subscription means the line simply does not appear.
 
 ## Choosing what to show
 
