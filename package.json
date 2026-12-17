@@ -1,33 +1,31 @@
 {
   "name": "@bulga138/taco-plugin",
-  "version": "2.0.0",
-  "description": "OpenCode plugin that captures raw telemetry for TACO benchmarking",
+  "version": "2.1.0",
+  "description": "OpenCode TUI plugin that shows TACO gateway spend and budget in the sidebar",
   "type": "module",
-  "main": "./dist/index.js",
   "exports": {
-    ".": "./dist/index.js"
+    "./tui": "./src/tui.tsx"
   },
   "files": [
-    "dist",
+    "src",
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "dev": "tsc --watch"
+    "test": "bun test"
   },
   "peerDependencies": {
-    "@opencode/plugin": "^2.0.28"
-  },
-  "dependencies": {
-    "@lenml/tokenizer-claude": "3.7.2",
-    "@lenml/tokenizer-deepseek_v3": "3.7.2",
-    "gpt-tokenizer": "^3.4.0"
+    "@opencode/plugin": "^2.6.2",
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
   },
   "devDependencies": {
-    "@opencode/plugin": "2.0.28",
+    "@opencode/plugin": "2.6.2",
+    "@opentui/core": "0.9.18",
+    "@opentui/solid": "0.9.18",
     "@types/bun": "1.3.0",
+    "solid-js": "1.9.21",
     "typescript": "6.0.3"
   },
   "engines": {
@@ -37,8 +35,8 @@
     "opencode",
     "plugin",
     "taco",
-    "telemetry",
-    "benchmark"
+    "gateway",
+    "tui"
   ],
   "license": "MIT"
 }
