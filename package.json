@@ -1,9 +1,10 @@
 {
   "name": "@bulga138/taco-plugin",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "OpenCode TUI plugin that shows TACO gateway spend and budget in the sidebar",
   "type": "module",
   "exports": {
+    ".": "./src/server.ts",
     "./tui": "./src/tui.tsx"
   },
   "files": [
