@@ -20,6 +20,13 @@ function formatAge(ms: number): string {
   return `${Math.floor(hours / 24)}d ago`
 }
 
+function compact(value: number): string {
+  if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`
+  return String(value)
+}
+
 export function gatewayLines(
   snapshot: GatewaySnapshot,
   now: number,
@@ -44,6 +51,10 @@ export function gatewayLines(
   }
   if (fields.has('today') && snapshot.todaySpend !== null) {
     lines.push(`Today ${money(snapshot.todaySpend)}`)
+  }
+  if (fields.has('tokens') && snapshot.todayTokens !== null) {
+    const requests = snapshot.todayRequests !== null ? ` · ${snapshot.todayRequests} req` : ''
+    lines.push(`Today ${compact(snapshot.todayTokens)} tok${requests}`)
   }
   if (fields.has('reset') && snapshot.budgetResetAt) {
     lines.push(`Resets ${snapshot.budgetResetAt.slice(0, 10)}`)
@@ -74,9 +85,28 @@ export default Plugin.define({
     const [snapshot, setSnapshot] = createSignal(readGatewaySnapshot())
     const [now, setNow] = createSignal(Date.now())
 
+    const warned = new Set<number>()
+    const checkBudget = (next: GatewaySnapshot | null) => {
+      if (!next || next.budgetLimit === null || next.budgetLimit <= 0 || !fields.has('budget')) return
+      const pct = (next.totalSpend / next.budgetLimit) * 100
+      for (const threshold of [80, 100]) {
+        if (pct < threshold || warned.has(threshold)) continue
+        warned.add(threshold)
+        context.ui.toast.show({
+          title: threshold >= 100 ? 'Gateway budget exhausted' : 'Gateway budget warning',
+          message: `${money(next.totalSpend)} of ${money(next.budgetLimit)} used (${Math.round(pct)}%)`,
+          variant: threshold >= 100 ? 'error' : 'warning',
+          duration: 8000,
+        })
+      }
+    }
+    checkBudget(snapshot())
+
     const refresh = () => {
-      setSnapshot(readGatewaySnapshot())
+      const next = readGatewaySnapshot()
+      setSnapshot(next)
       setNow(Date.now())
+      checkBudget(next)
     }
 
     const timer = setInterval(refresh, REFRESH_MS)

@@ -28,9 +28,11 @@ Then restart OpenCode. `cli.json` is OpenCode's global TUI config - there is no 
 
 - Spend / budget and percentage used
 - Team spend (when the gateway reports it)
-- Today's spend (when a daily snapshot exists)
+- Today's spend and tokens/requests (when a daily snapshot exists)
 - Budget reset date
 - Data age, marked stale after TACO's cache TTL (15 minutes by default)
+
+A toast warns once when spend crosses 80% and 100% of the budget.
 
 Run any gateway-enabled TACO command (for example `taco month`) to refresh the cache. The sidebar watches the cache files and updates within a couple of seconds of a rewrite.
 
@@ -48,8 +50,8 @@ Pass plugin options as the second element of the entry:
 
 - `fields`: show only these lines (wins over `hide`).
 - `hide`: drop these lines from the full set.
-- Line names: `spend`, `budget` (amount shown in the spend line plus the percentage), `team`, `today`, `reset`, `updated`.
-- Gateway key-info names are accepted too: `total_spend` → `spend`, `max_budget` → `budget`, `team_spend` → `team`, `budget_reset_at` → `reset`.
+- Line names: `spend`, `budget` (amount shown in the spend line plus the percentage), `team`, `today`, `tokens`, `reset`, `updated`.
+- Gateway key-info names are accepted too: `total_spend` → `spend`, `max_budget` → `budget`, `team_spend` → `team`, `total_tokens` → `tokens`, `budget_reset_at` → `reset`.
 
 Everything is shown by default.
 

@@ -17,6 +17,8 @@ export interface GatewaySnapshot {
   ttlMinutes: number
   endpoint: string
   todaySpend: number | null
+  todayTokens: number | null
+  todayRequests: number | null
 }
 
 interface LiveCacheEntry {
@@ -37,6 +39,8 @@ interface LiveCacheEntry {
 interface DailySnapshot {
   version?: number
   totalSpend?: number
+  totalTokens?: number
+  totalRequests?: number
 }
 
 export function tacoConfigPath(home = homedir()): string {
@@ -96,17 +100,22 @@ export function readGatewaySnapshot(home = homedir(), now = Date.now()): Gateway
     ttlMinutes: entry.ttlMinutes ?? 15,
     endpoint,
     todaySpend: daily?.version === 2 && typeof daily.totalSpend === 'number' ? daily.totalSpend : null,
+    todayTokens:
+      daily?.version === 2 && typeof daily.totalTokens === 'number' ? daily.totalTokens : null,
+    todayRequests:
+      daily?.version === 2 && typeof daily.totalRequests === 'number' ? daily.totalRequests : null,
   }
 }
 
 /** Sidebar lines that can be toggled; names follow the gateway key-info fields where they exist. */
-export const FIELD_KEYS = ['spend', 'budget', 'team', 'today', 'reset', 'updated'] as const
+export const FIELD_KEYS = ['spend', 'budget', 'team', 'today', 'tokens', 'reset', 'updated'] as const
 export type FieldKey = (typeof FIELD_KEYS)[number]
 
 const FIELD_ALIASES: Record<string, FieldKey> = {
   total_spend: 'spend',
   max_budget: 'budget',
   team_spend: 'team',
+  total_tokens: 'tokens',
   budget_reset_at: 'reset',
 }
 

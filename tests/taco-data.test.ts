@@ -58,6 +58,8 @@ describe('readGatewaySnapshot', () => {
       [`.cache/taco/gateway-daily/${localDate(now)}.json`]: {
         version: 2,
         totalSpend: 1.25,
+        totalTokens: 1234,
+        totalRequests: 7,
       },
     })
     expect(readGatewaySnapshot(home, now)).toEqual({
@@ -71,6 +73,8 @@ describe('readGatewaySnapshot', () => {
       ttlMinutes: 15,
       endpoint: 'https://gw.example/user/info',
       todaySpend: 1.25,
+      todayTokens: 1234,
+      todayRequests: 7,
     })
   })
 
@@ -85,6 +89,8 @@ describe('readGatewaySnapshot', () => {
       },
     })
     expect(readGatewaySnapshot(home, now)?.todaySpend).toBeNull()
+    expect(readGatewaySnapshot(home, now)?.todayTokens).toBeNull()
+    expect(readGatewaySnapshot(home, now)?.todayRequests).toBeNull()
   })
 })
 
@@ -95,14 +101,14 @@ describe('parseFields', () => {
   })
 
   it('keeps only the requested fields, accepting gateway spec names', () => {
-    expect(parseFields({ fields: ['total_spend', 'max_budget', 'today'] })).toEqual(
-      new Set(['spend', 'budget', 'today'])
+    expect(parseFields({ fields: ['total_spend', 'max_budget', 'total_tokens', 'today'] })).toEqual(
+      new Set(['spend', 'budget', 'tokens', 'today'])
     )
   })
 
   it('removes hidden fields from the full set', () => {
     expect(parseFields({ hide: ['team_spend', 'budget_reset_at'] })).toEqual(
-      new Set(['spend', 'budget', 'today', 'updated'])
+      new Set(['spend', 'budget', 'today', 'tokens', 'updated'])
     )
   })
 
